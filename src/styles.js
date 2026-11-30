@@ -209,6 +209,86 @@ export const FULL_STYLE = `
   .modal .actions { margin-top: 0; }
 `;
 
+// The Devices and Map tabs, the map tab's status row, the network map and its « Needs attention » rows: the same
+// look as the Zigbee card's, so that both cards match side by side.
+export const MAP_STYLE = `
+  /* ── Text tabs ── */
+  .tabs { display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.2));
+          overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { all: unset; cursor: pointer; padding: 9px 0 7px; font-size: 14px; font-weight: 500; color: var(--secondary-text-color);
+         border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; flex: none; }
+  .tab:hover { color: var(--primary-text-color); }
+  .tab[aria-selected="true"] { color: var(--primary-text-color); border-bottom-color: var(--mc-accent); }
+  .status .aside { margin-left: auto; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; min-width: 0;
+                   overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── Folding sections: a chevron pointing right when folded, down when open ── */
+  .fold { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 4px; min-width: 0;
+          font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
+  .fold:hover { color: var(--primary-text-color); }
+  .chevron { flex: none; width: 20px; height: 20px; color: var(--secondary-text-color); transition: transform .2s ease; }
+  .chevron.closed { transform: rotate(-90deg); }
+  .sec { padding: 10px 12px 2px; width: 100%; }
+  .sec .count { font-weight: 400; }
+  .sec:last-child { padding-bottom: 12px; }
+
+  /* ── Network map: Thread links violet and dashed, bridged links cyan, Wi-Fi and Ethernet links grey ── */
+  .map { margin: 10px 12px 0; border-radius: 12px; background: var(--secondary-background-color, #f1f1f1); overflow: hidden;
+         --mc-link-thread: #7f5bd6; --mc-link-bridged: #00acc1; --mc-link-ip: color-mix(in srgb, var(--mc-idle) 70%, transparent); }
+  .mesh { display: block; width: 100%; height: auto; }
+  .mesh .rings { stroke: color-mix(in srgb, var(--mc-idle) 22%, transparent); stroke-width: 1; fill: none; }
+  .mesh .rings .outer { stroke-dasharray: 2 4; }
+  .mesh line { fill: none; stroke-linecap: round; }
+  .mesh .trunk line { stroke-width: 2; }
+  .mesh .twigs line { stroke-width: 1.3; }
+  .mesh line.thread { stroke: var(--mc-link-thread); stroke-dasharray: 2 5; }
+  .mesh .twigs line.thread { stroke: color-mix(in srgb, var(--mc-link-thread) 70%, transparent); stroke-dasharray: 3 3; }
+  .mesh line.bridged { stroke: color-mix(in srgb, var(--mc-link-bridged) 75%, transparent); }
+  .mesh line.ip { stroke: var(--mc-link-ip); }
+  .mesh line.down { stroke: var(--mc-alert); stroke-dasharray: 2 4; }
+  .mesh .leaf { fill: var(--c); }
+  .mesh .hub { fill: var(--card-background-color, #fff); stroke: var(--c); stroke-width: 2; }
+  .mesh .count circle { fill: var(--mc-link-bridged); stroke: var(--secondary-background-color, #f1f1f1); stroke-width: 1.5; }
+  .mesh .count text { fill: #fff; font-size: 7.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  .mesh .core { fill: var(--card-background-color, #fff); stroke: var(--mc-accent); stroke-width: 2.2; }
+  .mesh .mark { fill: var(--mc-accent); }
+  .mesh .hit { fill: transparent; }
+  .mesh .node:hover .hub, .mesh .node:hover .leaf { filter: brightness(1.08); stroke-width: 2.6; }
+  .mesh .node:focus-visible { outline: none; }
+  .mesh .node:focus-visible .hit { stroke: var(--primary-color, #03a9f4); stroke-width: 1.5; }
+  .legend { display: flex; gap: 6px 12px; flex-wrap: wrap; padding: 0 10px 8px; font-size: 11px; color: var(--secondary-text-color); }
+  .legend > span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .legend .k { width: 8px; height: 8px; border-radius: 50%; background: var(--card-background-color, #fff); flex: none; }
+  .legend .k.co { box-shadow: inset 0 0 0 2px var(--mc-accent); } .legend .k.ro { box-shadow: inset 0 0 0 2px var(--mc-ok); }
+  .legend .k.ed { width: 7px; height: 7px; background: var(--mc-ok); }
+  .legend .ln { width: 12px; flex: none; border-top: 2px dashed var(--mc-link-thread); }
+  .legend .ln.bridged { border-top-style: solid; border-top-color: var(--mc-link-bridged); }
+
+  /* ── Rows of the devices that need attention ── */
+  .list { padding: 2px 0 8px; }
+  .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 16px; }
+  .row + .row { border-top: 1px solid color-mix(in srgb, var(--divider-color, rgba(127,127,127,.2)) 70%, transparent); }
+  .row:hover { background: color-mix(in srgb, var(--mc-accent) 6%, transparent); }
+  .row .ri { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--c);
+             background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .row .ri .icon { width: 16px; height: 16px; }
+  .row .ri ha-icon { --mdc-icon-size: 16px; }
+  .row .rn { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .rm { display: block; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .chip { max-width: 40cqw; }
+  .list .empty { padding: 6px 16px 8px; }
+
+  /* ── Animations (each one a divisor of 6 s) ── */
+  .mesh .flow { animation: mc-flow 1.5s linear infinite; }
+  .mesh .blink { animation: mc-blink 1.5s ease-in-out infinite; }
+  @keyframes mc-flow { to { stroke-dashoffset: -14; } }
+  @media (prefers-reduced-motion: reduce) {
+    .mesh .flow, .mesh .blink { animation: none !important; }
+    .chevron { transition: none; }
+  }
+`;
+
 // The mini cards' chips row.
 export const MINI_CHIPS_STYLE = `
   .rs { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-left: -4px; }

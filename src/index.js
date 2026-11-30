@@ -7,6 +7,7 @@ import "./helpers.js";
 import "./matter-nodes.js";
 import "./shadow-dom-patching.js";
 import "./styles.js";
+import "./matter-map.js";
 import "./full-card.js";
 import "./mini-card.js";
 import "./visual-editors.js";

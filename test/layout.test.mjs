@@ -65,8 +65,9 @@ const measure = async (cases) => {
         const sr = el.shadowRoot;
         const click = (sel) => sr.querySelector(sel)?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
         if (c.zoom) click(".zoom");
-        if (c.detail) click(".tile[data-node]");
-        if (c.zoom || c.detail) await frame();
+        if (c.attn) click('[data-action="attn"]');
+        if (c.detail) click(c.detail === true ? ".tile[data-node]" : c.detail);
+        if (c.zoom || c.detail || c.attn) await frame();
         const card = sr.querySelector("ha-card").getBoundingClientRect();
         const rect = (n) => n.getBoundingClientRect();
         const shown = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none";
@@ -100,7 +101,10 @@ const measure = async (cases) => {
         const tileIcon = sr.querySelector(".grid .ic");
         const modal = sr.querySelector(".modal");
         const tiles = [...sr.querySelectorAll(".grid .tile[data-node]")];
+        const mesh = sr.querySelector("svg.mesh");
         const r = {
+          mapOut: mesh ? rect(mesh).right > card.right + 0.5 || rect(mesh).left < card.left - 0.5 : false,
+          rows: sr.querySelectorAll(".list .row").length,
           cols: new Set(tiles.map((n) => Math.round(rect(n).left))).size,
           cutNames: tiles.map((n) => n.querySelector(".tname")).filter((n) => n.scrollHeight > n.clientHeight + 0.5 || n.scrollWidth > n.clientWidth + 0.5).map((n) => n.textContent),
           smallText: tiles.flatMap((n) => [...n.querySelectorAll(".tname, .tstate, .tag")]).filter((n) => parseFloat(getComputedStyle(n).fontSize) < 11).map((n) => n.textContent),
@@ -153,6 +157,7 @@ test("at their minimum width and wider, nothing leaves the card and no text lies
   if (skip) return t.skip(skip);
   const cases = [
     ...matrix([{ type: "matter-card", config: {} }, { type: "matter-card", config: { illustration: false, columns: 3 } }], [208, 245, 300, 380, 480, 560]),
+    ...matrix([{ type: "matter-card", config: { default_tab: "map" }, attn: true }], [208, 245, 300, 480, 560]),
     ...matrix([{ type: "matter-mini-card", config: {} }], [156, 208, 245, 300, 400]),
     ...matrix([{ type: "matter-mini-card", config: {}, zoom: true }], [208, 300, 480]),
   ];
@@ -161,6 +166,8 @@ test("at their minimum width and wider, nothing leaves the card and no text lies
     const c = cases[i];
     const at = `${c.type} ${JSON.stringify(c.config)}${c.zoom ? " zoomed" : ""} ${c.lang} ${c.theme} ${c.width}px`;
     assert.deepEqual(r.outside, [], `outside the card: ${at}`);
+    assert.equal(r.mapOut, false, `map outside the card: ${at}`);
+    if (c.attn) assert.equal(r.rows, 2, `needs attention rows: ${at}`);
     assert.deepEqual(r.under, [], `text under the scene: ${at}`);
     assert.ok(r.nameWidth >= r.ch, `title ${r.nameWidth.toFixed(0)} px: ${at}`);
     assert.deepEqual(r.badge, [40, 40], `badge: ${at}`);
@@ -170,7 +177,15 @@ test("at their minimum width and wider, nothing leaves the card and no text lies
 
 test("the node popup opens at the top of the card and stays in it", { timeout: 60000 }, async (t) => {
   if (skip) return t.skip(skip);
-  const cases = matrix([{ type: "matter-card", config: {}, detail: true }, { type: "matter-mini-card", config: {}, zoom: true, detail: true }], [245, 480]);
+  const cases = matrix(
+    [
+      { type: "matter-card", config: {}, detail: true },
+      { type: "matter-mini-card", config: {}, zoom: true, detail: true },
+      // From a bridged device's node on the map.
+      { type: "matter-card", config: { default_tab: "map" }, detail: '.mesh [data-node="dev_bridge_2"]' },
+    ],
+    [245, 480],
+  );
   const results = await measure(cases);
   results.forEach((r, i) => {
     const c = cases[i];

@@ -23,6 +23,10 @@ const mc = load([
   "MatterMiniCard",
   "MatterCardEditor",
   "MatterMiniCardEditor",
+  "matterMapNet",
+  "layoutMatterMap",
+  "MATTER_MAP_W",
+  "MATTER_MAP_H",
   "document",
   "window",
   "history",
@@ -364,7 +368,7 @@ test("the editors keep the YAML minimal and the mini card's editor has the full 
   assert.equal(form.data.show_bridged, false);
   form.listeners["value-changed"]({
     stopPropagation() {},
-    detail: { value: { type: "custom:matter-card", columns: 2, sort: "status", show_thread: true, show_bridged: false, battery_threshold: 20, illustration_theme: "auto", title: "" } },
+    detail: { value: { type: "custom:matter-card", default_tab: "devices", columns: 2, sort: "status", show_thread: true, show_bridged: false, battery_threshold: 20, illustration_theme: "auto", title: "" } },
   });
   assert.deepEqual({ ...ed.last }, { type: "custom:matter-card", sort: "status" });
   const names = (schema) => schema.flatMap((s) => (s.schema ? names(s.schema) : [s.name]));
@@ -479,4 +483,73 @@ test("show_title / show_subtitle: hide the header's title and its stats line, th
   const names = JSON.stringify(ed._schema.call({ _hass: null, _config: {}, constructor: mc.MatterMiniCardEditor }));
   for (const k of ["show_title", "show_subtitle"]) assert.ok(names.includes(`"${k}"`), k);
   for (const l of Object.keys(mc.STRINGS)) for (const k of ["show_title", "show_subtitle"]) assert.ok(mc.STRINGS[l][k], `${l}.${k}`);
+});
+
+test("the map: bridges, Thread routers and Wi-Fi or Ethernet nodes on the inner ring, the other devices outside", async () => {
+  const hass = await withData();
+  const el = card(mc.MatterCard, {}, hass);
+  el._collect();
+  const net = mc.matterMapNet(el._nodeInfos, el._bridgedInfos);
+  const ids = (list) => [...list.map((n) => n.id).sort()];
+  assert.deepEqual(ids(net.hubs), ["dev_bridge", "dev_lamp", "dev_lock", "dev_plug", "dev_strip"]);
+  assert.deepEqual(ids(net.leaves), ["dev_blind", "dev_bridge_1", "dev_bridge_2", "dev_bridge_3", "dev_bridge_4", "dev_door", "dev_kids"]);
+  const of = (id) => [...net.hubs, ...net.leaves].find((n) => n.id === id);
+  assert.equal(of("dev_bridge").count, 4);
+  assert.equal(of("dev_bridge").link, "ip");
+  assert.equal(of("dev_lamp").link, "thread");
+  // A Thread end device hangs from the controller, a bridged device from its bridge.
+  assert.equal(of("dev_door").parent, null);
+  assert.equal(of("dev_door").link, "thread");
+  assert.equal(of("dev_bridge_2").parent, "dev_bridge");
+  assert.equal(of("dev_bridge_2").link, "bridged");
+  // Every node inside the 452 × 214 frame; each bridged device nearer its bridge than the opposite side.
+  const { pos } = mc.layoutMatterMap(net);
+  for (const [id, p] of pos) assert.ok(p.x > 0 && p.x < mc.MATTER_MAP_W && p.y > 0 && p.y < mc.MATTER_MAP_H, id);
+  const b = pos.get("dev_bridge");
+  for (const k of ["dev_bridge_1", "dev_bridge_2", "dev_bridge_3", "dev_bridge_4"]) assert.ok(pos.get(k).y < mc.MATTER_MAP_H / 2 + 1 === b.y < mc.MATTER_MAP_H / 2, k);
+});
+
+test("the Map tab: default_tab, the health chips, the map, and « Needs attention » folded, unfolded, folded back", async () => {
+  const hass = await withData();
+  const el = card(mc.MatterCard, { default_tab: "map" }, hass);
+  let html = render(el);
+  assert.match(html, /data-tab="map" aria-selected="true"/);
+  assert.match(html, /<svg class="mesh" viewBox="0 0 452 214"/);
+  let txt = text(html);
+  assert.match(txt, /2 issues 83% healthy Thread · Matter/);
+  assert.match(txt, /Needs attention · 2/);
+  assert.doesNotMatch(html, /class="list"/);
+  // The bridge's badge counts its bridged devices; the Thread links are dashed lines of their own class.
+  assert.match(html, /<g class="count" aria-label="4 endpoints">/);
+  assert.match(html, /<line class="bridged"/);
+  assert.match(html, /<line class="thread down"/);
+  el._click({ composedPath: () => [{ dataset: { action: "attn" } }], detail: 1 });
+  txt = text(el._render());
+  assert.match(txt, /Bedroom blind Battery 18%/);
+  assert.match(txt, /Kids room sensor Last seen 1 hour ago Unavailable/);
+  el._onOutside({ composedPath: () => [] });
+  assert.equal(el._attnOpen, false);
+  // A tab click switches; setConfig goes back to default_tab.
+  el._click({ composedPath: () => [{ dataset: { tab: "devices" } }], detail: 1 });
+  html = el._render();
+  assert.match(html, /data-tab="devices" aria-selected="true"/);
+  assert.match(html, /class="grid"/);
+  el._update = () => {};
+  el.setConfig({ type: "custom:x", default_tab: "map" });
+  assert.equal(el._activeTab(), "map");
+  // Without default_tab, the Devices tab.
+  assert.match(render(card(mc.MatterCard, {}, hass)), /data-tab="devices" aria-selected="true"/);
+});
+
+test("a node of the map opens the popup, a bridged device's with its bridge", async () => {
+  const hass = await withData();
+  const el = card(mc.MatterCard, { default_tab: "map" }, hass);
+  el._collect();
+  el._click({ composedPath: () => [{ dataset: { node: "dev_bridge_2" } }], detail: 1 });
+  const txt = text(el._render());
+  assert.match(txt, /Porch light/);
+  assert.match(txt, /Connected via Bridge/);
+  el.disconnectedCallback();
+  assert.equal(el._detail, null);
+  assert.equal(el._attnOpen, false);
 });

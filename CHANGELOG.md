@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+### Features
+- A **Map** tab beside the **Devices** tab, like the Zigbee card's (#17): Home Assistant's Matter controller in the centre, the Matter bridges, the Thread routers and the Wi-Fi / Ethernet nodes on the inner ring (a badge counts each bridge's bridged devices), the Thread devices (violet dashed links) and the bridged devices (cyan links, next to their bridge) outside, in the same 452 × 214 frame as the Zigbee card's map. Above it, the health chips (« Healthy » or « N issues », « N % healthy ») and « Thread · Matter »; under it, a legend and a folding **Needs attention** list of the unavailable and low-battery devices. A click on a node or a row opens the device popup, which now also names a bridged device's bridge.
+- `default_tab` (`devices` or `map`, also in the visual editor of both cards) picks the tab shown first.
+
 ## 1.2.4 - 2026-11-27
 
 ### Fixes

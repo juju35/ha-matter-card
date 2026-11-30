@@ -15,6 +15,9 @@ export const SHOTS = [
   ...pair("card-healthy", { tag: "matter-card", config: {}, hass: { healthy: true } }),
   // The popup of a node, at the top of the card.
   ...pair("card-detail", { tag: "matter-card", config: {}, clicks: ['.tile[data-node="dev_lock"]'] }),
+  // The Map tab: the controller in the centre, the bridge and the routers around it, the devices outside; the
+  // « Needs attention » list unfolded under it.
+  ...pair("card-map", { tag: "matter-card", config: { default_tab: "map" }, clicks: ['[data-action="attn"]'] }),
   // Without the illustration, issues first.
   ...pair("card-classic", { tag: "matter-card", config: { illustration: false, sort: "status" } }),
   // The mini card, with issues and healthy, and the same card unfolded by its detail button.
