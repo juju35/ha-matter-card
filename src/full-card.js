@@ -24,7 +24,9 @@ export class MatterCard extends HTMLElement {
       if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute?.("role") === "button") {
         ev.preventDefault();
         ev.target.click();
+        return;
       }
+      if (ev.target.getAttribute?.("role") === "tab") this._tabKey(ev);
     });
     this._onKey = (ev) => {
       if (this._detail && ev.key === "Escape") {
@@ -200,21 +202,35 @@ export class MatterCard extends HTMLElement {
     const make = (d, kids = []) =>
       nodeInfo(h, d, { diag: store.diag.get(d.id)?.data ?? null, bridged: kids, threshold, lastSeen: store.topo.seen.get(d.id) ?? null });
     const nodeInfos = nodes.map((d) => make(d, bridged.get(d.id) || []));
-    // The bridged devices, under their bridge: in the grid with show_bridged, always on the map.
+    // The bridged devices, under the node that bridges them: a device bridged by a bridged device goes under the
+    // node at the top of the chain; one whose bridge is excluded (or not a node) is left out with it.
+    const viaOf = new Map();
+    for (const [via, list] of bridged) for (const d of list) viaOf.set(d.id, via);
+    const topOf = (via) => {
+      const seen = new Set();
+      while (viaOf.has(via) && !seen.has(via)) {
+        seen.add(via);
+        via = viaOf.get(via);
+      }
+      return via;
+    };
     const kidsOf = new Map();
     for (const [via, list] of bridged) {
-      const parent = nodeInfos.find((i) => i.id === via);
-      kidsOf.set(
-        via,
-        list.map((d) => {
-          const i = make(d);
-          if (parent && i.transport === "unknown") i.transport = parent.transport;
-          return i;
-        }),
-      );
+      const top = topOf(via);
+      const parent = nodeInfos.find((i) => i.id === top);
+      if (!parent) continue;
+      if (!kidsOf.has(top)) kidsOf.set(top, []);
+      for (const d of list) {
+        const i = make(d);
+        if (i.transport === "unknown") i.transport = parent.transport;
+        kidsOf.get(top).push(i);
+      }
     }
+    // One set of devices for the header, the grid and the map: the nodes and, with show_bridged, their bridged
+    // devices (the map then draws them under their bridge; without, a bridge's badge still counts them).
+    const withBridged = c.show_bridged === true;
     let infos = nodeInfos;
-    if (c.show_bridged === true) infos = infos.concat([...kidsOf.values()].flat());
+    if (withBridged) infos = infos.concat([...kidsOf.values()].flat());
     const rank = { alert: 0, warn: 1, ok: 2 };
     const byName = (a, b) => a.name.localeCompare(b.name, this._loc(), { sensitivity: "base" });
     infos.sort(c.sort === "status" ? (a, b) => rank[a.level] - rank[b.level] || byName(a, b) : byName);
@@ -222,6 +238,7 @@ export class MatterCard extends HTMLElement {
     this._nodeInfos = nodeInfos;
     this._bridgedInfos = kidsOf;
     this._summary = summaryOf(infos);
+    this._net = matterMapNet(nodeInfos, withBridged ? kidsOf : new Map(), kidsOf);
     this._fabrics = fabricsOf(nodes.map((d) => store.diag.get(d.id)?.data));
     this._thread = threadOf(infos, preferredDataset(), store.routers.seen ? [...store.routers.map.values()] : null, h);
   }
@@ -313,7 +330,9 @@ export class MatterCard extends HTMLElement {
     return `<span class="chip ${cls}"><span class="dot"></span><span class="txt">${esc(text)}</span></span>`;
   }
 
-  _statsText() {
+  // The header's stats line; on the Map tab, as the Zigbee card's: the devices and the hubs of the map.
+  _statsText(tab) {
+    if (tab === "map") return [this._p("nodes", this._summary.total), this._p("hubs", this._net.hubs.length)];
     const parts = [];
     const v = serverVersion(this._hass);
     if (v) parts.push(this._t("server", { version: v }));
@@ -382,8 +401,8 @@ export class MatterCard extends HTMLElement {
       <div class="strip"></div>`;
   }
 
-  _titleBlock() {
-    const stats = this._statsText();
+  _titleBlock(tab) {
+    const stats = this._statsText(tab);
     return `${this._badgeHtml()}
       <div class="titles">
         <div class="trow"><div class="name">${esc(this._config.title || this._t("title"))}</div>${this._pill()}</div>
@@ -391,10 +410,10 @@ export class MatterCard extends HTMLElement {
       </div>`;
   }
 
-  _header() {
-    if (this._config.illustration === false) return `<div class="header">${this._titleBlock()}${this._zoomButton("plain")}</div>`;
+  _header(tab) {
+    if (this._config.illustration === false) return `<div class="header">${this._titleBlock(tab)}${this._zoomButton("plain")}</div>`;
     return `${this._bannerOpen()}
-      <div class="head">${this._titleBlock()}</div>${this._zoomButton(this._night() ? "on-night" : "")}
+      <div class="head">${this._titleBlock(tab)}</div>${this._zoomButton(this._night() ? "on-night" : "")}
     </div>`;
   }
 
@@ -447,17 +466,31 @@ export class MatterCard extends HTMLElement {
     const tab = this._activeTab();
     return `<style>${COMMON_STYLE}${BANNER_STYLE}${FULL_STYLE}${MAP_STYLE}${this._extraStyle()}</style>
       <ha-card style="--cols:${this._cols()}">
-        ${this._header()}
+        ${this._header(tab)}
         ${this._tabs(tab)}
-        ${tab === "map" ? this._mapView() : this._devicesView()}
+        <div class="panel" id="mc-panel" role="tabpanel" aria-labelledby="mc-tab-${tab}">${tab === "map" ? this._mapView() : this._devicesView()}</div>
         ${this._detailHtml()}
       </ha-card>`;
   }
 
   _tabs(tab) {
     return `<div class="tabs" role="tablist">${MATTER_TABS.map(
-      (k) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(this._t(`tab_${k}`))}</button>`,
+      (k) =>
+        `<button class="tab" role="tab" id="mc-tab-${k}" data-tab="${k}" aria-selected="${k === tab}" aria-controls="mc-panel" tabindex="${k === tab ? 0 : -1}">${esc(this._t(`tab_${k}`))}</button>`,
     ).join("")}</div>`;
+  }
+
+  // The tabs from the keyboard: the arrows move to the previous or next tab (around), Home and End to the first or
+  // last; the tab is shown and keeps the focus.
+  _tabKey(ev) {
+    const i = MATTER_TABS.indexOf(this._activeTab());
+    const n = MATTER_TABS.length;
+    const to = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[ev.key];
+    if (to === undefined) return;
+    ev.preventDefault();
+    this._tab = MATTER_TABS[to];
+    this._update(this._sig);
+    this.shadowRoot.querySelector?.(`[data-tab="${MATTER_TABS[to]}"]`)?.focus({ preventScroll: true });
   }
 
   _activeTab() {
@@ -472,11 +505,6 @@ export class MatterCard extends HTMLElement {
           ${this._infos.length ? `<div class="grid">${this._infos.map((i) => this._tile(i)).join("")}</div>` : `<div class="empty">${esc(this._t("no_nodes"))}</div>`}
           ${this._commission()}
         </div>`;
-  }
-
-  // Every device of the map: the nodes and, always, the devices their bridges expose.
-  _mapInfos() {
-    return this._nodeInfos.concat([...this._bridgedInfos.values()].flat());
   }
 
   _pct(x) {
@@ -513,18 +541,21 @@ export class MatterCard extends HTMLElement {
   // The map tab: the network's health and the transports beside it, the map and its legend, then the devices that
   // need attention (folded at first).
   _mapView() {
-    const all = this._mapInfos();
-    const s = summaryOf(all);
-    const healthy = s.total ? (s.total - s.issues) / s.total : 1;
-    const chips = [
-      s.issues ? this._chip("warn", this._p("issues", s.issues)) : this._chip("ok", this._t("healthy")),
-      this._chip("ok", this._t("healthy_pct", { pct: this._pct(healthy) })),
-    ];
+    const all = this._infos;
+    const s = this._summary;
+    // No device: no health to tell, so no percentage either.
+    const chips = !s.total
+      ? [this._chip("na", this._t("no_nodes"))]
+      : [
+          s.issues ? this._chip("warn", this._p("issues", s.issues)) : this._chip("ok", this._t("healthy")),
+          this._chip("ok", this._t("healthy_pct", { pct: this._pct((s.total - s.issues) / s.total) })),
+        ];
     const aside = s.count.thread ? "Thread · Matter" : "Matter";
-    const net = matterMapNet(this._nodeInfos, this._bridgedInfos);
+    const net = this._net;
     const labels = {
       map: this._t("map_label", { nodes: this._p("nodes", s.total) }),
       controller: this._t("controller"),
+      down: this._t("unavailable"),
       count: (n) => this._p("endpoints", n),
     };
     const legend = [
@@ -532,13 +563,14 @@ export class MatterCard extends HTMLElement {
       ["k ro", this._t("map_hub")],
       ["k ed", this._t("map_device")],
       ["ln thread", this._t("thread")],
-      ["ln bridged", this._t("bridged")],
+      ["ln ip", `${this._t("wifi")} / ${this._t("ethernet")}`],
     ];
+    if (net.leaves.some((n) => n.link === "bridged")) legend.push(["ln bridged", this._t("bridged")]);
     const issues = all.filter((i) => i.level !== "ok");
     const open = this._attnOpen;
     return `<div class="status">${chips.join("")}<span class="aside">${esc(aside)}</span></div>
       <div class="map">
-        ${matterMapSvg(net, labels)}
+        ${matterMapSvg(net, labels, s.total > 0 && s.online === 0)}
         <div class="legend">${legend.map(([k, txt]) => `<span><span class="${k}"></span>${esc(txt)}</span>`).join("")}</div>
       </div>
       <button class="fold sec" data-action="attn" aria-expanded="${open}">${svgIcon(ICONS.chevron, `chevron${open ? "" : " closed"}`)}<span>${esc(
@@ -559,7 +591,7 @@ export class MatterCard extends HTMLElement {
   _detailHtml() {
     const id = this._detail;
     if (!id) return "";
-    const i = this._infos.find((x) => x.id === id) || this._mapInfos().find((x) => x.id === id);
+    const i = this._infos.find((x) => x.id === id);
     if (!i) return "";
     const d = i.device;
     const parent = this._parentOf(i);
@@ -606,13 +638,19 @@ export class MatterCard extends HTMLElement {
     if (keyboard) this.shadowRoot.querySelector?.(".modal .close")?.focus({ preventScroll: true });
   }
 
+  // The focus goes back to what opened the popup (a tile, a row or a node of the map), else to the first element of
+  // that node still drawn.
   _closeDetail(refocus) {
     if (!this._detail) return;
     const id = this._detail;
+    const opener = this._opener;
     this._detail = null;
+    this._opener = null;
     window.removeEventListener("keydown", this._onKey);
     this._update(this._sig);
-    if (refocus) this.shadowRoot.querySelector?.(`[data-node="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    if (!refocus) return;
+    const el = opener?.isConnected ? opener : this.shadowRoot.querySelector?.(`[data-node="${CSS.escape(id)}"]`);
+    el?.focus?.({ preventScroll: true });
   }
 
   _click(ev) {
@@ -647,6 +685,9 @@ export class MatterCard extends HTMLElement {
       return;
     }
     const tile = path.find((n) => n.dataset?.node);
-    if (tile) this._openDetail(tile.dataset.node, ev.detail === 0);
+    if (tile) {
+      this._opener = tile;
+      this._openDetail(tile.dataset.node, ev.detail === 0);
+    }
   }
 }

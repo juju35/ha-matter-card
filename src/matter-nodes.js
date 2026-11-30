@@ -134,6 +134,19 @@ export const transportOf = (diag, ents) => {
   return "unknown";
 };
 
+// A node's Thread role: its routing role sensor, else the last role it reported (a router that drops out stays a
+// router, on the map's inner ring), else Matter's node type from its diagnostics. The sensor's unavailable or unknown
+// state is no role.
+export const lastRoles = new Map();
+export const roleOf = (id, st, diag) => {
+  const s = st?.state;
+  if (s && s !== "unavailable" && s !== "unknown") {
+    lastRoles.set(id, s);
+    return s;
+  }
+  return lastRoles.get(id) ?? diag?.node_type ?? null;
+};
+
 // Everything the card shows of a node, worked out from the registries, the states and its diagnostics. `level` is
 // ok, warn (low battery) or alert (unavailable).
 export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 20, lastSeen = null } = {}) => {
@@ -164,7 +177,7 @@ export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 
     lowBattery,
     level: !available ? "alert" : lowBattery ? "warn" : "ok",
     transport: transportOf(diag, ents),
-    role: (ents.role && states[ents.role]?.state) || diag?.node_type || null,
+    role: roleOf(device.id, ents.role ? states[ents.role] : null, diag),
     rssi: num(ents.rssi ? states[ents.rssi]?.state : null),
     power: ents.power && !unavailableState(states[ents.power]) ? states[ents.power] : null,
     endpoints: bridged.length,

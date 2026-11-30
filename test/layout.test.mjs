@@ -182,7 +182,7 @@ test("the node popup opens at the top of the card and stays in it", { timeout: 6
       { type: "matter-card", config: {}, detail: true },
       { type: "matter-mini-card", config: {}, zoom: true, detail: true },
       // From a bridged device's node on the map.
-      { type: "matter-card", config: { default_tab: "map" }, detail: '.mesh [data-node="dev_bridge_2"]' },
+      { type: "matter-card", config: { default_tab: "map", show_bridged: true }, detail: '.mesh [data-node="dev_bridge_2"]' },
     ],
     [245, 480],
   );

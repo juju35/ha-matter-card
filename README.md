@@ -36,7 +36,7 @@ The cards are built on top of Home Assistant's [Matter integration](https://www.
 - One 56 px tile per Matter node, two per row: the icon of its main entity, its name, a state line and a coloured **transport tag** — **Thread** (blue), **Wi-Fi** (purple), **Ethernet** (grey) — with a status dot. The state line shows the main entity's state with one reading: the power of a plug, the Wi-Fi signal (« −58 dBm »), the Thread router role, or the battery
 - Healthy tiles stay neutral: only issues are coloured — a low battery in amber (« Battery 18% »), an unavailable node in red (« Unavailable · 1 h »)
 - Click a node for its detail, in a popup at the top of the card: node ID, vendor and product, firmware, network, role, IP and MAC addresses, Wi-Fi signal, last seen, fabrics, the bridge of a bridged device, and a button to the device page; it closes with its button, a click anywhere else, Escape, or when the card leaves the page
-- **Map** tab: the health chips (« Healthy » or « 2 issues », and « 83% healthy »), « Thread · Matter » on the right, and a map of the network in the same 452 × 214 frame as the [Zigbee card](https://github.com/juju35/ha-zigbee-card)'s: Home Assistant's Matter controller in the centre, the Matter bridges, the Thread routers and the Wi-Fi / Ethernet nodes on the inner ring (a bridge with a badge counting its bridged devices), the Thread devices (violet dashed links) and the bridged devices (cyan links, next to their bridge) outside. An unavailable node and its link turn red and blink, a low battery shows amber. A legend, and a folding **Needs attention** list of the unavailable and low-battery devices with their last contact and bridge (folded at first, folded back by a click elsewhere). Click a node of the map or a row for its popup
+- **Map** tab: the health chips (« Healthy » or « 2 issues », and « 83% healthy »), « Thread · Matter » on the right, and a map of the network in the same 452 × 214 frame as the [Zigbee card](https://github.com/juju35/ha-zigbee-card)'s: Home Assistant's Matter controller in the centre, the Matter bridges and the Thread routers on the inner ring (a bridge with a badge counting its bridged devices), the other Thread devices (blue dashed links), the Wi-Fi / Ethernet nodes (grey links) and, with `show_bridged`, the bridged devices (cyan links, next to their bridge) outside. The map shows the same devices as the header, whose subtitle on this tab counts them and the bridges and routers. An unavailable node and its link turn red and blink, a low battery shows amber; the controller turns red when no node answers. A legend, and a folding **Needs attention** list of the unavailable and low-battery devices with their last contact and bridge (folded at first, folded back by a click elsewhere). Click a node of the map or a row for its popup
 - A **Commission device** button (administrators) opening Home Assistant's Matter add-device dialog
 - Mini card: the same 90 px banner with the Matter badge, the status of the network (« Healthy », « 2 issues »), the Thread / Wi-Fi / Ethernet counts and the issues as chips, and a detail button at the top right that unfolds the full card; a click anywhere outside the card folds it back
 - Night banner with the dark theme of Home Assistant (a light theme keeps the day banner after sunset), or forced with `illustration_theme`; `illustration: false` for a classic header with a round icon
@@ -143,7 +143,7 @@ zoom: true
 | `battery_threshold` | both | `20` | A battery below this percentage is a low battery (a battery binary sensor that is on is one too) |
 | `show_thread` | both | `true` | The Thread network tile |
 | `show_commission` | both | `true` | The **Commission device** button (shown to administrators only) |
-| `show_bridged` | both | `false` | Also show the devices bridged by a Matter bridge as tiles (otherwise counted as the bridge's endpoints) |
+| `show_bridged` | both | `false` | Also show the devices bridged by a Matter bridge as tiles and on the map, and count them in the header (otherwise counted as the bridge's endpoints, on its badge on the map) |
 | `illustration` | both | `true` | The animated banner as header (both cards); `false` for a classic header with a round icon |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `exclude` | both | — | **YAML only.** Devices left out of the cards: a list of device ids or device names |
@@ -188,7 +188,7 @@ Detail of a node, at the top of the card:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-matter-card/main/screenshots/card-detail.png" alt="node detail" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-matter-card/main/screenshots/card-detail-dark.png" alt="node detail, dark theme" width="400"> |
 
-The Map tab (`default_tab: map`), with « Needs attention » unfolded:
+The Map tab (`default_tab: map`, `show_bridged: true`), with « Needs attention » unfolded:
 
 | Light | Dark |
 |---|---|
@@ -231,7 +231,9 @@ For an administrator, the Thread tile shows the preferred dataset of the Thread 
 
 ### Map
 
-The map places every node from what Home Assistant knows of it. A bridge (a node with bridged devices, or of Matter's `bridge` node type), a Thread node whose role routes (router, leader) and a node on Wi-Fi or Ethernet stand on the inner ring, linked to the controller; a bridged device hangs from its bridge (its device registry `via_device`), on the outer ring next to it. Home Assistant does not tell which router a Thread end device is attached to, so the other Thread devices hang from the controller, together on the outer ring, with a violet dashed link that stands for the Thread network rather than a radio link. The map shows the bridged devices whether `show_bridged` is on or not, and its health chips count them. Beyond 8 nodes on the inner ring or 24 devices outside, the rings stretch sideways to use the card's width.
+The map places every node from what Home Assistant knows of it. A bridge (a node with bridged devices, or of Matter's `bridge` node type) and a Thread node whose role routes (`router`, `leader` or `routing_end_device`) stand on the inner ring, linked to the controller by a flowing link; a router keeps its last known role (else Matter's node type) while its role sensor is unavailable, so it does not leave the ring when it drops out. Home Assistant does not tell which router a Thread end device is attached to, so the other Thread devices hang from the controller, together on the outer ring, with a blue dashed link that stands for the Thread network rather than a radio link; a node on Wi-Fi, Ethernet or an unknown network sits on the outer ring too, with a grey link to the controller.
+
+The map shows the same devices as the header, its health chips and its subtitle: the nodes and, with `show_bridged`, their bridged devices, each hanging from its bridge (its device registry `via_device`; a device bridged by a bridged device hangs from the node at the top of the chain), on the outer ring next to it. Without `show_bridged`, a bridge's badge still counts its bridged devices. A device whose bridge is excluded is left out with it. Beyond 8 hubs on the inner ring or 24 devices outside, the rings stretch sideways to use the card's width; past about 150 devices the outer ring gets too crowded to read.
 
 ### Narrow cards
 

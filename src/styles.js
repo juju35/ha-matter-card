@@ -233,26 +233,32 @@ export const MAP_STYLE = `
   .sec .count { font-weight: 400; }
   .sec:last-child { padding-bottom: 12px; }
 
-  /* ── Network map: Thread links violet and dashed, bridged links cyan, Wi-Fi and Ethernet links grey ── */
+  /* ── Network map: Thread links blue (the Thread tag's) and dashed, bridged links cyan, Wi-Fi, Ethernet and unknown
+     links grey; the links of the inner ring flow as the Zigbee card's ── */
+  .panel { display: contents; }
   .map { margin: 10px 12px 0; border-radius: 12px; background: var(--secondary-background-color, #f1f1f1); overflow: hidden;
-         --mc-link-thread: #7f5bd6; --mc-link-bridged: #00acc1; --mc-link-ip: color-mix(in srgb, var(--mc-idle) 70%, transparent); }
+         --mc-link-thread: var(--mc-thread); --mc-link-bridged: #00acc1; --mc-link-ip: color-mix(in srgb, var(--mc-idle) 70%, transparent); }
   .mesh { display: block; width: 100%; height: auto; }
   .mesh .rings { stroke: color-mix(in srgb, var(--mc-idle) 22%, transparent); stroke-width: 1; fill: none; }
   .mesh .rings .outer { stroke-dasharray: 2 4; }
   .mesh line { fill: none; stroke-linecap: round; }
-  .mesh .trunk line { stroke-width: 2; }
+  .mesh .trunk line { stroke-width: 2; stroke-dasharray: 2 5; }
   .mesh .twigs line { stroke-width: 1.3; }
   .mesh line.thread { stroke: var(--mc-link-thread); stroke-dasharray: 2 5; }
   .mesh .twigs line.thread { stroke: color-mix(in srgb, var(--mc-link-thread) 70%, transparent); stroke-dasharray: 3 3; }
   .mesh line.bridged { stroke: color-mix(in srgb, var(--mc-link-bridged) 75%, transparent); }
   .mesh line.ip { stroke: var(--mc-link-ip); }
-  .mesh line.down { stroke: var(--mc-alert); stroke-dasharray: 2 4; }
+  .mesh .trunk line.ip { stroke: color-mix(in srgb, var(--mc-idle) 85%, transparent); }
+  .mesh .trunk line.down, .mesh .twigs line.down { stroke: var(--mc-alert); stroke-dasharray: 2 4; }
   .mesh .leaf { fill: var(--c); }
   .mesh .hub { fill: var(--card-background-color, #fff); stroke: var(--c); stroke-width: 2; }
   .mesh .count circle { fill: var(--mc-link-bridged); stroke: var(--secondary-background-color, #f1f1f1); stroke-width: 1.5; }
   .mesh .count text { fill: #fff; font-size: 7.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  .mesh .count.wide text { font-size: 6px; }
   .mesh .core { fill: var(--card-background-color, #fff); stroke: var(--mc-accent); stroke-width: 2.2; }
+  .mesh .core.down { stroke: var(--mc-alert); }
   .mesh .mark { fill: var(--mc-accent); }
+  .mesh .core.down + .mark { fill: var(--mc-alert); }
   .mesh .hit { fill: transparent; }
   .mesh .node:hover .hub, .mesh .node:hover .leaf { filter: brightness(1.08); stroke-width: 2.6; }
   .mesh .node:focus-visible { outline: none; }
@@ -264,6 +270,7 @@ export const MAP_STYLE = `
   .legend .k.ed { width: 7px; height: 7px; background: var(--mc-ok); }
   .legend .ln { width: 12px; flex: none; border-top: 2px dashed var(--mc-link-thread); }
   .legend .ln.bridged { border-top-style: solid; border-top-color: var(--mc-link-bridged); }
+  .legend .ln.ip { border-top-style: solid; border-top-color: var(--mc-link-ip); }
 
   /* ── Rows of the devices that need attention ── */
   .list { padding: 2px 0 8px; }

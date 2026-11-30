@@ -12,20 +12,22 @@ export const MATTER_R_OUT = 96;
 // Thread roles that route: such a node stands on the inner ring.
 export const THREAD_ROUTER_ROLES = ["router", "leader", "routing_end_device"];
 
-// The map's nodes, from the card's infos: `nodes` are the Matter nodes, `bridged` the devices each bridge exposes
-// (bridge id → infos). A bridge, a Thread router or a node on Wi-Fi or Ethernet is a hub of the inner ring, linked to
-// the controller; a Thread node that does not route is a leaf of the outer ring, also linked to the controller (Home
-// Assistant does not tell which router a Thread end device is attached to); a bridged device is a leaf linked to its
-// bridge. `link` is the line's kind: thread (dashed), bridged or ip (Wi-Fi, Ethernet).
-export const matterMapNet = (nodes, bridged) => {
+// The map's nodes, from the card's infos: `nodes` are the Matter nodes, `bridged` the bridged devices drawn under each
+// bridge (bridge id → infos: none without show_bridged), `counts` how many devices each bridge exposes (its badge,
+// drawn or not). Only a bridge and a Thread router are hubs of the inner ring, linked to the controller; every other
+// node is a leaf of the outer ring: a Thread node that does not route, linked to the controller (Home Assistant does
+// not tell which router a Thread end device is attached to), a Wi-Fi, Ethernet or unknown node, with a grey link to
+// the controller, and a bridged device, linked to its bridge. `link` is the line's kind: thread (dashed), bridged or
+// ip (Wi-Fi, Ethernet, unknown).
+export const matterMapNet = (nodes, bridged, counts = bridged) => {
   const hubs = [];
   const leaves = [];
   for (const i of nodes) {
-    const kids = bridged.get(i.id) || [];
+    const count = (counts.get(i.id) || []).length;
     const thread = i.transport === "thread";
     const router = thread && THREAD_ROUTER_ROLES.includes(i.role);
-    const hub = i.isBridge || kids.length > 0 || router || !thread;
-    const entry = { id: i.id, name: i.name, info: i, level: i.level, parent: null, link: thread ? "thread" : "ip", count: kids.length };
+    const hub = i.isBridge || count > 0 || router;
+    const entry = { id: i.id, name: i.name, info: i, level: i.level, parent: null, link: thread ? "thread" : "ip", count };
     (hub ? hubs : leaves).push(entry);
   }
   for (const i of nodes) {
@@ -34,10 +36,10 @@ export const matterMapNet = (nodes, bridged) => {
   return { hubs, leaves };
 };
 
-// Positions of every node on the map. The hubs are spread evenly on the inner ring; the leaves on the outer ring, in
-// the order of their parent's angle (those of the controller last, together), the whole ring turned so that each one
-// sits as close as possible to its parent. Beyond 8 hubs or 24 leaves the rings stretch sideways (the map is wider
-// than tall).
+// Positions of every node on the map, as the Zigbee card's. The hubs are spread evenly on the inner ring from the
+// right; the leaves on the outer ring, in the order of their parent's angle (those of the controller last, together),
+// the whole ring turned so that each one sits as close as possible to its parent. Beyond 8 hubs or 24 leaves the rings
+// stretch sideways (the map is wider than tall); past about 150 nodes the outer ring gets too crowded to read.
 export const layoutMatterMap = (net) => {
   const cx = MATTER_MAP_W / 2;
   const cy = MATTER_MAP_H / 2;
@@ -47,7 +49,7 @@ export const layoutMatterMap = (net) => {
   const pos = new Map();
   const at = (r, a) => ({ x: +(cx + r * sx * Math.cos(a)).toFixed(1), y: +(cy + r * Math.sin(a)).toFixed(1), a });
   hubs.forEach((n, i) => {
-    pos.set(n.id, at(MATTER_R_IN, (i * 2 * Math.PI) / hubs.length - Math.PI / 2));
+    pos.set(n.id, at(MATTER_R_IN, (i * 2 * Math.PI) / hubs.length));
   });
   const want = (n) => (n.parent ? (pos.get(n.parent)?.a ?? null) : null);
   const sorted = [...net.leaves].sort((a, b) => (want(a) ?? 99) - (want(b) ?? 99) || byName(a, b));
@@ -60,7 +62,7 @@ export const layoutMatterMap = (net) => {
     s += Math.sin(w - i * step);
     c += Math.cos(w - i * step);
   });
-  const offset = s || c ? Math.atan2(s, c) : Math.PI / 2;
+  const offset = s || c ? Math.atan2(s, c) : 0;
   sorted.forEach((n, i) => {
     pos.set(n.id, at(MATTER_R_OUT, offset + i * step));
   });
@@ -68,13 +70,13 @@ export const layoutMatterMap = (net) => {
 };
 
 // The map's SVG. `labels` holds the accessible texts: the map's, the controller's and the bridges' badge
-// (a function of the count).
-export const matterMapSvg = (net, labels) => {
+// (a function of the count). `down`: the controller answers for no node (red, as the Zigbee card's coordinator).
+export const matterMapSvg = (net, labels, down = false) => {
   const { pos, sx, cx, cy } = layoutMatterMap(net);
-  const line = (n) => {
+  const line = (n, flow) => {
     const a = n.parent ? pos.get(n.parent) : { x: cx, y: cy };
     const b = pos.get(n.id);
-    const cls = `${n.link}${n.level === "alert" ? " down" : ""}${n.link === "thread" && !n.parent && net.hubs.includes(n) ? " flow" : ""}`;
+    const cls = `${n.link}${n.level === "alert" ? " down" : ""}${flow ? " flow" : ""}`;
     return a && b ? `<line class="${cls}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>` : "";
   };
   const node = (n, inner) => {
@@ -82,18 +84,22 @@ export const matterMapSvg = (net, labels) => {
     return `<g class="node" role="button" tabindex="0" data-node="${esc(n.id)}" aria-label="${esc(n.name)}"><title>${esc(n.name)}</title><circle class="hit" cx="${p.x}" cy="${p.y}" r="11"/>${inner(p)}</g>`;
   };
   const blink = (n) => (n.level === "ok" ? "" : " blink");
-  const badge = (n, p) =>
-    n.count
-      ? `<g class="count" aria-label="${esc(labels.count(n.count))}"><circle cx="${p.x + 8}" cy="${p.y - 8}" r="6"/><text x="${p.x + 8}" y="${p.y - 8}">${n.count > 99 ? "99+" : n.count}</text></g>`
-      : "";
-  return `<svg class="mesh" viewBox="0 0 ${MATTER_MAP_W} ${MATTER_MAP_H}" role="img" aria-label="${esc(labels.map)}">
+  // The badge grows with its number: 1 to 9, 10 to 99, then « 99+ » in a smaller type.
+  const badge = (n, p) => {
+    if (!n.count) return "";
+    const wide = n.count > 99;
+    const r = wide ? 8 : n.count > 9 ? 7 : 6;
+    return `<g class="count${wide ? " wide" : ""}" aria-label="${esc(labels.count(n.count))}"><circle cx="${p.x + 8}" cy="${p.y - 8}" r="${r}"/><text x="${p.x + 8}" y="${p.y - 8}">${wide ? "99+" : n.count}</text></g>`;
+  };
+  const controller = down && labels.down ? `${labels.controller}, ${labels.down}` : labels.controller;
+  return `<svg class="mesh" viewBox="0 0 ${MATTER_MAP_W} ${MATTER_MAP_H}" width="${MATTER_MAP_W}" height="${MATTER_MAP_H}" role="img" aria-label="${esc(labels.map)}">
       <g class="rings"><ellipse cx="${cx}" cy="${cy}" rx="${MATTER_R_IN * sx}" ry="${MATTER_R_IN}"/><ellipse class="outer" cx="${cx}" cy="${cy}" rx="${MATTER_R_OUT * sx}" ry="${MATTER_R_OUT}"/></g>
-      <g class="twigs">${net.leaves.map(line).join("")}</g>
-      <g class="trunk">${net.hubs.map(line).join("")}</g>
+      <g class="twigs">${net.leaves.map((n) => line(n, false)).join("")}</g>
+      <g class="trunk">${net.hubs.map((n) => line(n, true)).join("")}</g>
       <g class="leaves">${net.leaves.map((n) => node(n, (p) => `<circle class="leaf ${n.level}${blink(n)}" cx="${p.x}" cy="${p.y}" r="${n.level === "alert" ? 5 : 4.5}"/>`)).join("")}</g>
       <g class="hubs">${net.hubs.map((n) => node(n, (p) => `<circle class="hub ${n.level}${blink(n)}" cx="${p.x}" cy="${p.y}" r="8"/>${badge(n, p)}`)).join("")}</g>
-      <g class="core-node" aria-label="${esc(labels.controller)}"><title>${esc(labels.controller)}</title>
-        <circle class="core" cx="${cx}" cy="${cy}" r="15"/>
+      <g class="core-node" role="img" aria-label="${esc(controller)}"><title>${esc(controller)}</title>
+        <circle class="core${down ? " down" : ""}" cx="${cx}" cy="${cy}" r="15"/>
         <path class="mark" transform="translate(${cx - 8} ${cy - 8}) scale(0.03125)" d="${MATTER}"/></g>
     </svg>`;
 };
