@@ -29,17 +29,18 @@ export const t = (hass, config, key, vars = {}) => {
 };
 
 // "12 nodes": the plural form of the card's language (Intl.PluralRules), the `_other` form when the language has
-// no text for that form.
-export const plural = (hass, config, key, n) => {
+// no text for that form. The form is chosen from the count `n` itself; `shown` is the text put in {n} (the count
+// formatted for the language, "1 001" — a formatted string would select "other" for every count from 1,000).
+export const plural = (hass, config, key, n, shown = n) => {
   let cat = "other";
   try {
-    cat = new Intl.PluralRules(fmtLang(hass, config)).select(n);
+    cat = new Intl.PluralRules(fmtLang(hass, config)).select(Number(n));
   } catch (_e) {
     /* default form */
   }
   const table = STRINGS[lang(hass, config)];
   const k = `${key}_${cat}` in table ? `${key}_${cat}` : `${key}_other`;
-  return t(hass, config, k, { n });
+  return t(hass, config, k, { n: shown });
 };
 
 export const svgIcon = (path, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;

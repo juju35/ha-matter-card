@@ -1,6 +1,8 @@
 // Shared by the screenshot scripts: theme variables, the <ha-card> stand-in, the mock network, a fixed clock and the
 // render loop.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { NOW } from "./mock.mjs";
@@ -44,11 +46,29 @@ const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="ut
 // screenshots/ is not in a fresh checkout until the first captures are committed.
 mkdirSync(`${root}screenshots`, { recursive: true });
 
-export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// Captures are compared pixel for pixel: a Chromium other than the one the locked Playwright expects (its
+// playwright-core's browsers.json) — an older CHROMIUM_PATH, a stale cache — would rewrite every picture. Refused
+// unless SCREENSHOTS_ANY_CHROMIUM=1 is set (or `anyChromium`, for a caller that writes no capture).
+const expectedChromium = () => {
+  const req = createRequire(import.meta.url);
+  const core = dirname(req.resolve("playwright-core", { paths: [dirname(req.resolve("playwright"))] }));
+  return JSON.parse(readFileSync(join(core, "browsers.json"), "utf8")).browsers.find((b) => b.name === "chromium")?.browserVersion;
+};
+
+export const launch = async ({ anyChromium = false } = {}) => {
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const want = expectedChromium();
+  const got = browser.version();
+  if (want && got !== want && !anyChromium && process.env.SCREENSHOTS_ANY_CHROMIUM !== "1") {
+    await browser.close();
+    throw new Error(`Chromium ${got} is not the ${want} the locked Playwright expects: run \`npx playwright install chromium\`, or set SCREENSHOTS_ANY_CHROMIUM=1 to render anyway.`);
+  }
+  return browser;
+};
 
 // A page ready to host a card, its clock fixed at the mock's NOW (the timers keep running).
 export const openPage = async (browser, { theme, width, label = "" }) => {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 1400 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 1400 }, locale: "en-US", timezoneId: "UTC" });
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
   await page.clock.setFixedTime(new Date(NOW));
   await page.setContent(pageHtml(theme, width));

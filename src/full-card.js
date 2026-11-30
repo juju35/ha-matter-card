@@ -130,7 +130,7 @@ export class MatterCard extends HTMLElement {
   }
 
   _p(key, n) {
-    return plural(this._hass, this._config, key, this._num(n));
+    return plural(this._hass, this._config, key, n, this._num(n));
   }
 
   _loc() {
@@ -570,7 +570,7 @@ export class MatterCard extends HTMLElement {
     const open = this._attnOpen;
     return `<div class="status">${chips.join("")}<span class="aside">${esc(aside)}</span></div>
       <div class="map">
-        ${matterMapSvg(net, labels, s.total > 0 && s.online === 0)}
+        ${matterMapSvg(net, labels, s.total > 0 && s.online === 0, this._loc())}
         <div class="legend">${legend.map(([k, txt]) => `<span><span class="${k}"></span>${esc(txt)}</span>`).join("")}</div>
       </div>
       <button class="fold sec" data-action="attn" aria-expanded="${open}">${svgIcon(ICONS.chevron, `chevron${open ? "" : " closed"}`)}<span>${esc(

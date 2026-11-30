@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 - 2026-11-30
+
+### Fixes
+- The **Map** tab places the nodes in the same order whatever the browser's language: names are sorted in the card's language, as in the device grid (equal names by device id).
+- Counts from 1,000 take the right plural form in every language (e.g. Russian « 1 001 узел », not « 1 001 узла »): the form is chosen from the number, not from its formatted text.
+
 ## 1.3.0 - 2026-11-30
 
 ### Features
