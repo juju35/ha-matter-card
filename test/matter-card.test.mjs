@@ -663,3 +663,43 @@ test("a node of the map opens the popup, a bridged device's with its bridge", as
   assert.equal(el._detail, null);
   assert.equal(el._attnOpen, false);
 });
+
+test("plural forms: chosen from the count, not from its formatted text (grouping separators from 1,000)", () => {
+  const el = (language) => card(mc.MatterCard, { language }, { ...mockHass(), language, locale: { language } });
+  const nb = (s) => s.replace(/[\s  ]/g, " ");
+  const ru = el("ru");
+  assert.equal(nb(ru._p("nodes", 1001)), "1 001 узел");
+  assert.equal(nb(ru._p("nodes", 1002)), "1 002 узла");
+  assert.equal(nb(ru._p("nodes", 1005)), "1 005 узлов");
+  // Polish: 1001 and 1005 take "many", 1002 "few" (shown as Intl formats them: no separator under 10 000).
+  const pl = el("pl");
+  const f = (n) => new Intl.NumberFormat("pl").format(n);
+  assert.equal(pl._p("nodes", 1001), mc.STRINGS.pl.nodes_many.replace("{n}", f(1001)));
+  assert.equal(pl._p("nodes", 1002), mc.STRINGS.pl.nodes_few.replace("{n}", f(1002)));
+  assert.equal(pl._p("nodes", 1005), mc.STRINGS.pl.nodes_many.replace("{n}", f(1005)));
+  assert.equal(nb(pl._p("nodes", 12002)), mc.STRINGS.pl.nodes_few.replace("{n}", "12 002"));
+  assert.equal(pl._p("nodes", 1), mc.STRINGS.pl.nodes_one.replace("{n}", "1"));
+  // The helper itself: the form from the count, the text shown as given.
+  assert.equal(mc.plural({ language: "ru" }, { language: "ru" }, "nodes", 1001, "1 001"), "1 001 узел");
+});
+
+test("the map's layout follows the card's locale, never the process's (LANG)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const script = `
+    import { load } from "./test/load.mjs";
+    const mc = load(["layoutMatterMap"]);
+    const leaf = (id, name) => ({ id, name, parent: null, link: "ip", count: 0 });
+    const net = { hubs: [], leaves: [leaf("z", "Zeta"), leaf("a", "Äpfel"), leaf("y", "Ybis"), leaf("y2", "ybis")] };
+    const out = {};
+    for (const loc of ["en", "sv"]) out[loc] = Object.fromEntries([...mc.layoutMatterMap(net, loc).pos].map(([k, p]) => [k, [p.x, p.y]]));
+    console.log(JSON.stringify(out));`;
+  const run = (LANG) =>
+    JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd: new URL("..", import.meta.url), env: { ...process.env, LANG, LC_ALL: LANG }, encoding: "utf8" }));
+  const c = run("C");
+  assert.deepEqual(run("sv_SE.UTF-8"), c);
+  assert.deepEqual(run("de_DE.UTF-8"), c);
+  // The card's locale does decide: Swedish sorts Ä after Z, English next to A.
+  assert.notDeepEqual(c.en.a, c.sv.a);
+  // Names equal but for case keep a stable order (by id).
+  assert.notDeepEqual(c.en.y, c.en.y2);
+});

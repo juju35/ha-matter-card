@@ -29,7 +29,7 @@ let harness;
 try {
   harness = await import("../scripts/screenshots/harness.mjs");
 } catch {}
-const browser = await harness?.launch().catch(() => null);
+const browser = await harness?.launch({ anyChromium: true }).catch(() => null);
 
 test("writeIfChanged compares every channel of the decoded pixels", { skip: !browser && "no Chromium" }, async () => {
   const tmp = mkdtempSync(join(tmpdir(), "mc-shots-"));

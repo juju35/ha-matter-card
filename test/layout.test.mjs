@@ -32,7 +32,7 @@ before(async () => {
 after(() => browser?.close());
 
 const measure = async (cases) => {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: "en-US", timezoneId: "UTC" });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.setFixedTime(new Date(NOW));

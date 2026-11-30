@@ -40,10 +40,12 @@ export const matterMapNet = (nodes, bridged, counts = bridged) => {
 // right; the leaves on the outer ring, in the order of their parent's angle (those of the controller last, together),
 // the whole ring turned so that each one sits as close as possible to its parent. Beyond 8 hubs or 24 leaves the rings
 // stretch sideways (the map is wider than tall); past about 150 nodes the outer ring gets too crowded to read.
-export const layoutMatterMap = (net) => {
+// `loc` is the card's locale: names sort as in the grid, never by the browser's own locale, so the same network gives
+// the same map everywhere (ties by id).
+export const layoutMatterMap = (net, loc = "en") => {
   const cx = MATTER_MAP_W / 2;
   const cy = MATTER_MAP_H / 2;
-  const byName = (a, b) => a.name.localeCompare(b.name);
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name), loc, { sensitivity: "base" }) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const hubs = [...net.hubs].sort(byName);
   const sx = Math.min(2.1, Math.max(1, hubs.length / 8, net.leaves.length / 24));
   const pos = new Map();
@@ -71,8 +73,9 @@ export const layoutMatterMap = (net) => {
 
 // The map's SVG. `labels` holds the accessible texts: the map's, the controller's and the bridges' badge
 // (a function of the count). `down`: the controller answers for no node (red, as the Zigbee card's coordinator).
-export const matterMapSvg = (net, labels, down = false) => {
-  const { pos, sx, cx, cy } = layoutMatterMap(net);
+// `loc`: the card's locale, for the order of the nodes.
+export const matterMapSvg = (net, labels, down = false, loc = "en") => {
+  const { pos, sx, cx, cy } = layoutMatterMap(net, loc);
   const line = (n, flow) => {
     const a = n.parent ? pos.get(n.parent) : { x: cx, y: cy };
     const b = pos.get(n.id);
