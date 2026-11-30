@@ -46,6 +46,7 @@ export class MatterMiniCard extends MatterCard {
     this._zoomed = zoomed;
     if (!zoomed) {
       this._detail = null;
+      this._attnOpen = false;
       window.removeEventListener("keydown", this._onKey);
     }
     this._update(this._sig);
