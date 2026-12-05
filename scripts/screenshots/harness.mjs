@@ -56,7 +56,11 @@ const expectedChromium = () => {
 };
 
 export const launch = async ({ anyChromium = false } = {}) => {
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  // --disable-partial-raster: whole tiles are repainted, so anti-aliased edges never depend on the frames drawn before.
+  const browser = await chromium.launch({
+    args: ["--disable-partial-raster"],
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  });
   const want = expectedChromium();
   const got = browser.version();
   if (want && got !== want && !anyChromium && process.env.SCREENSHOTS_ANY_CHROMIUM !== "1") {
@@ -114,16 +118,16 @@ export const cardClip = async (page, width, { banner = false } = {}) => {
 export const PERIOD = 6000;
 
 // Pauses every CSS animation of the page at `frac` of the 6 s period (every animation of the cards lasts a divisor
-// of it, so a recording stepped this way loops seamlessly at its real speed). The cards' shadow trees are walked by hand.
+// of it, so a recording stepped this way loops seamlessly at its real speed). Collected from the document and every
+// shadow root: a root's getAnimations() includes the animations of ::before / ::after, which Element.getAnimations()
+// leaves out (they kept running during the capture).
 export const freeze = (page, frac) =>
   page.evaluate(
     ({ f, period }) => {
-      const anims = [];
+      const anims = new Set();
       const walk = (root) => {
-        for (const el of root.querySelectorAll("*")) {
-          anims.push(...el.getAnimations());
-          if (el.shadowRoot) walk(el.shadowRoot);
-        }
+        for (const a of root.getAnimations()) anims.add(a);
+        for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
       };
       walk(document);
       for (const a of anims) {
