@@ -454,7 +454,7 @@ export class MatterCard extends HTMLElement {
 
   _commission() {
     if (this._config.show_commission === false || !isAdmin(this._hass)) return "";
-    return `<div class="actions"><button class="btn" data-nav="/config/matter/add">${svgIcon(ICONS.plus)}<span>${esc(this._t("commission"))}</span></button></div>`;
+    return `<div class="actions"><button class="btn primary" data-nav="/config/matter/add">${svgIcon(ICONS.plus)}<span>${esc(this._t("commission"))}</span></button></div>`;
   }
 
   _noDevices() {
@@ -625,7 +625,7 @@ export class MatterCard extends HTMLElement {
         </div>
         <div class="mchips">${chips.join("")}${this._tag(i.transport)}</div>
         <dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-        <div class="actions"><button class="btn" data-nav="/config/devices/device/${esc(i.id)}">${svgIcon(ICONS.open)}<span>${esc(this._t("open_device"))}</span></button></div>
+        <div class="actions"><button class="btn primary" data-nav="/config/devices/device/${esc(i.id)}">${svgIcon(ICONS.open)}<span>${esc(this._t("open_device"))}</span></button></div>
       </div>
     </div>`;
   }
