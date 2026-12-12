@@ -406,6 +406,47 @@ test("the editor sets its form's data and schema again only when they change", (
   assert.equal(sets, before + 1);
 });
 
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  const ed = new mc.MatterCardEditor();
+  let form;
+  mc.document.createElement = (tag) => (form = { tag, listeners: {}, addEventListener(t, f) { this.listeners[t] = f; } });
+  ed.appendChild = () => {};
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...mc.STRINGS.fr };
+  for (const k of Object.keys(fr)) mc.STRINGS.fr[k] = mc.STRINGS.en[k];
+  try {
+    const config = { type: "custom:matter-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = mockHass();
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "language" }), mc.STRINGS.en.language);
+    Object.assign(mc.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.lang_auto)));
+    assert.equal(form.computeLabel({ name: "language" }), fr.language);
+  } finally {
+    Object.assign(mc.STRINGS.fr, fr);
+  }
+});
+
+test("charter: no filled button — an outline on a see-through face, the main actions in the accent colour", async () => {
+  const html = render(card(mc.MatterCard, {}, await withData()));
+  const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+  assert.ok(css, "the card's styles");
+  for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.btn|\.close|\.zoom)[^{}]*)\{([^}]*)\}/g)) {
+    // Hover tints, and the frosted buttons on the illustrated banner, keep their face (ha-* charter).
+    if (/:hover|\.banner/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.match(bg[1].trim(), /^(none|transparent)$/, `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  assert.match(css, /\.btn \{[^}]*border-radius: 18px;[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(css, /\.btn\.primary \{ border-color: color-mix\(in srgb, var\(--mc-accent\) 60%, transparent\)/);
+  assert.match(html, /<button class="btn primary" data-nav="\/config\/matter\/add">/);
+});
+
 test("the device scan is kept per registry and exclude", () => {
   const hass = mockHass();
   const a = mc.matterDevices(hass, {});
