@@ -94,6 +94,7 @@ export default {
   sort_name: "Po imenu",
   sort_status: "Najprej težave",
   columns: "Stolpci",
+  offline_grace_hours: "Zakasnitev ob prekinitvi povezave (h)",
   battery_threshold: "Šibka baterija pod (%)",
   show_thread: "Omrežje Thread",
   show_commission: "Gumb za dodajanje",

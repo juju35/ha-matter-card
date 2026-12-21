@@ -82,6 +82,7 @@ export default {
   sort_name: "Nach Name",
   sort_status: "Probleme zuerst",
   columns: "Spalten",
+  offline_grace_hours: "Karenzzeit bei Ausfall (h)",
   battery_threshold: "Batterie schwach unter (%)",
   show_thread: "Thread-Netzwerk",
   show_commission: "Hinzufügen-Schaltfläche",

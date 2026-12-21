@@ -90,6 +90,7 @@ export default {
   sort_name: "După nume",
   sort_status: "Întâi problemele",
   columns: "Coloane",
+  offline_grace_hours: "Perioadă de grație offline (h)",
   battery_threshold: "Baterie descărcată sub (%)",
   show_thread: "Rețea Thread",
   show_commission: "Buton de adăugare",

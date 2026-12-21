@@ -94,6 +94,7 @@ export default {
   sort_name: "Według nazwy",
   sort_status: "Najpierw problemy",
   columns: "Kolumny",
+  offline_grace_hours: "Opóźnienie alarmu offline (h)",
   battery_threshold: "Słaba bateria poniżej (%)",
   show_thread: "Sieć Thread",
   show_commission: "Przycisk dodawania",

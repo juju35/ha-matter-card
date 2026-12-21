@@ -94,6 +94,7 @@ export default {
   sort_name: "По имени",
   sort_status: "Сначала проблемы",
   columns: "Столбцы",
+  offline_grace_hours: "Задержка оповещения об отключении (h)",
   battery_threshold: "Низкий заряд ниже (%)",
   show_thread: "Сеть Thread",
   show_commission: "Кнопка добавления",

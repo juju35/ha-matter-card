@@ -88,6 +88,7 @@ export default {
   sort_name: "Po imenu",
   sort_status: "Prvo problemi",
   columns: "Kolone",
+  offline_grace_hours: "Odlaganje upozorenja o prekidu veze (h)",
   battery_threshold: "Slaba baterija ispod (%)",
   show_thread: "Thread mreža",
   show_commission: "Dugme za dodavanje",

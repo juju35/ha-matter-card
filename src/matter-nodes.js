@@ -149,7 +149,7 @@ export const roleOf = (id, st, diag) => {
 
 // Everything the card shows of a node, worked out from the registries, the states and its diagnostics. `level` is
 // ok, warn (low battery) or alert (unavailable).
-export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 20, lastSeen = null } = {}) => {
+export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 20, graceHours = 0, now = Date.now(), lastSeen = null } = {}) => {
   const ents = deviceEntities(hass, device.id);
   const states = hass?.states || {};
   const main = ents.main ? states[ents.main] : null;
@@ -162,6 +162,8 @@ export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 
   const lowBattery = available && (lowFlag || (battery !== null && battery < threshold));
   const isBridge = diag?.node_type === "bridge" || bridged.length > 0;
   const changed = main?.last_changed || ownStates.map((s) => s.last_changed).sort().pop();
+  const since = !available && changed ? Date.parse(changed) : null;
+  const grace = since != null && now >= since && now - since < graceHours * 3600000;
   const updated = ownStates.map((s) => s.last_updated || s.last_changed).filter(Boolean).sort().pop();
   const mid = matterId(device);
   return {
@@ -175,14 +177,15 @@ export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 
     available,
     battery,
     lowBattery,
-    level: !available ? "alert" : lowBattery ? "warn" : "ok",
+    grace,
+    level: grace ? "warn" : !available ? "alert" : lowBattery ? "warn" : "ok",
     transport: transportOf(diag, ents),
     role: roleOf(device.id, ents.role ? states[ents.role] : null, diag),
     rssi: num(ents.rssi ? states[ents.rssi]?.state : null),
     power: ents.power && !unavailableState(states[ents.power]) ? states[ents.power] : null,
     endpoints: bridged.length,
     isBridge,
-    since: !available && changed ? Date.parse(changed) : null,
+    since,
     lastSeen: lastSeen ?? (available ? (updated ? Date.parse(updated) : null) : changed ? Date.parse(changed) : null),
     diag,
   };
@@ -205,9 +208,9 @@ export const fabricsOf = (diags) => {
 export const summaryOf = (infos) => {
   const count = { thread: 0, wifi: 0, ethernet: 0, unknown: 0 };
   for (const i of infos) count[i.transport] = (count[i.transport] || 0) + 1;
-  const unavailable = infos.filter((i) => !i.available).length;
+  const unavailable = infos.filter((i) => !i.available && !i.grace).length;
   const lowBattery = infos.filter((i) => i.lowBattery).length;
-  return { total: infos.length, online: infos.length - unavailable, unavailable, lowBattery, issues: unavailable + lowBattery, count };
+  return { total: infos.length, online: infos.filter((i) => i.available).length, unavailable, lowBattery, issues: unavailable + lowBattery, count };
 };
 
 // The Thread network: the preferred dataset of the Thread integration (admins only), else what the Thread nodes
@@ -230,7 +233,7 @@ export const threadOf = (infos, dataset, routers, hass) => {
   const xpan = dataset?.extended_pan_id ? String(dataset.extended_pan_id).toLowerCase() : null;
   const list = Array.isArray(routers) ? routers : null;
   const brs = list ? list.filter((r) => !xpan || String(r.extended_pan_id || "").toLowerCase() === xpan) : null;
-  const down = nodes.filter((i) => !i.available).length;
+  const down = nodes.filter((i) => !i.available && !i.grace).length;
   return {
     known: !!dataset || nodes.length > 0,
     name,

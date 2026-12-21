@@ -82,6 +82,7 @@ export default {
   sort_name: "Por nombre",
   sort_status: "Problemas primero",
   columns: "Columnas",
+  offline_grace_hours: "Margen sin conexión (h)",
   battery_threshold: "Batería baja por debajo de (%)",
   show_thread: "Red Thread",
   show_commission: "Botón para añadir",

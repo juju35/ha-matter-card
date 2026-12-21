@@ -82,6 +82,7 @@ export default {
   sort_name: "Par nom",
   sort_status: "Problèmes d'abord",
   columns: "Colonnes",
+  offline_grace_hours: "Délai avant alerte hors ligne (h)",
   battery_threshold: "Batterie faible sous (%)",
   show_thread: "Réseau Thread",
   show_commission: "Bouton d'ajout",

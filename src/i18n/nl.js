@@ -82,6 +82,7 @@ export default {
   sort_name: "Op naam",
   sort_status: "Problemen eerst",
   columns: "Kolommen",
+  offline_grace_hours: "Wachttijd bij uitval (h)",
   battery_threshold: "Batterij bijna leeg onder (%)",
   show_thread: "Thread-netwerk",
   show_commission: "Toevoegknop",

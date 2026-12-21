@@ -45,6 +45,7 @@ export class MatterCardEditor extends HTMLElement {
           },
           { name: "sort", selector: { select: { mode: "dropdown", options: ["name", "status"].map((v) => ({ value: v, label: tr(`sort_${v}`) })) } } },
           { name: "columns", selector: { number: { min: 1, max: 4, step: 1, mode: "box" } } },
+          { name: "offline_grace_hours", selector: { number: { min: 0, max: 8760, step: 0.25, mode: "box", unit_of_measurement: "h" } } },
           { name: "battery_threshold", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
           {
             name: "illustration_theme",

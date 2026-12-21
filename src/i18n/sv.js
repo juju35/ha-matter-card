@@ -82,6 +82,7 @@ export default {
   sort_name: "Efter namn",
   sort_status: "Problem först",
   columns: "Kolumner",
+  offline_grace_hours: "Väntetid vid avbrott (h)",
   battery_threshold: "Lågt batteri under (%)",
   show_thread: "Thread-nätverk",
   show_commission: "Lägg till-knapp",

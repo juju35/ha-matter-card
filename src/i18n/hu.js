@@ -82,6 +82,7 @@ export default {
   sort_name: "Név szerint",
   sort_status: "Problémák elöl",
   columns: "Oszlopok",
+  offline_grace_hours: "Türelmi idő kapcsolat nélkül (h)",
   battery_threshold: "Alacsony akkumulátor ez alatt (%)",
   show_thread: "Thread-hálózat",
   show_commission: "Hozzáadás gomb",

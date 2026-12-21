@@ -82,6 +82,7 @@ export default {
   sort_name: "Per nome",
   sort_status: "Prima i problemi",
   columns: "Colonne",
+  offline_grace_hours: "Attesa prima di segnalare la disconnessione (h)",
   battery_threshold: "Batteria scarica sotto (%)",
   show_thread: "Rete Thread",
   show_commission: "Pulsante di aggiunta",

@@ -83,6 +83,7 @@ export default {
   sort_name: "By name",
   sort_status: "Issues first",
   columns: "Columns",
+  offline_grace_hours: "Offline grace period (h)",
   battery_threshold: "Low battery below (%)",
   show_thread: "Thread network",
   show_commission: "Commission button",

@@ -94,6 +94,7 @@ export default {
   sort_name: "За назвою",
   sort_status: "Спершу проблеми",
   columns: "Стовпці",
+  offline_grace_hours: "Затримка сповіщення про відключення (h)",
   battery_threshold: "Низький заряд нижче (%)",
   show_thread: "Мережа Thread",
   show_commission: "Кнопка додавання",

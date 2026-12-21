@@ -199,8 +199,10 @@ export class MatterCard extends HTMLElement {
     const c = this._config;
     const { nodes, bridged } = matterDevices(h, c);
     const threshold = num(c.battery_threshold) ?? 20;
+    const graceHours = num(c.offline_grace_hours) ?? 0;
+    const now = this._now();
     const make = (d, kids = []) =>
-      nodeInfo(h, d, { diag: store.diag.get(d.id)?.data ?? null, bridged: kids, threshold, lastSeen: store.topo.seen.get(d.id) ?? null });
+      nodeInfo(h, d, { diag: store.diag.get(d.id)?.data ?? null, bridged: kids, threshold, graceHours, now, lastSeen: store.topo.seen.get(d.id) ?? null });
     const nodeInfos = nodes.map((d) => make(d, bridged.get(d.id) || []));
     // The bridged devices, under the node that bridges them: a device bridged by a bridged device goes under the
     // node at the top of the chain; one whose bridge is excluded (or not a node) is left out with it.
@@ -420,6 +422,8 @@ export class MatterCard extends HTMLElement {
   _statusRow() {
     const s = this._summary;
     const chips = [this._chip("ok", this._t("online", { n: this._num(s.online), total: this._num(s.total) }))];
+    const pending = s.total - s.online - s.unavailable;
+    if (pending) chips.push(this._chip("warn", this._p("unavailable", pending)));
     if (s.unavailable) chips.push(this._chip("alert", this._p("unavailable", s.unavailable)));
     if (s.lowBattery) chips.push(this._chip("warn", this._p("low_battery", s.lowBattery)));
     const fabrics = this._fabrics.length ? `<span class="fabrics" title="${esc(this._t("fabrics"))}">${esc(this._fabrics.join(" · "))}</span>` : "";
@@ -566,7 +570,7 @@ export class MatterCard extends HTMLElement {
       ["ln ip", `${this._t("wifi")} / ${this._t("ethernet")}`],
     ];
     if (net.leaves.some((n) => n.link === "bridged")) legend.push(["ln bridged", this._t("bridged")]);
-    const issues = all.filter((i) => i.level !== "ok");
+    const issues = all.filter((i) => i.level !== "ok" && !i.grace);
     const open = this._attnOpen;
     return `<div class="status">${chips.join("")}<span class="aside">${esc(aside)}</span></div>
       <div class="map">

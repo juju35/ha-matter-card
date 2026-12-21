@@ -88,6 +88,7 @@ export default {
   sort_name: "Pēc nosaukuma",
   sort_status: "Vispirms problēmas",
   columns: "Kolonnas",
+  offline_grace_hours: "Atvienošanas aizkave (h)",
   battery_threshold: "Zems akumulators zem (%)",
   show_thread: "Thread tīkls",
   show_commission: "Pievienošanas poga",

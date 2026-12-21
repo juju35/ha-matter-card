@@ -82,6 +82,7 @@ export default {
   sort_name: "По име",
   sort_status: "Първо проблемите",
   columns: "Колони",
+  offline_grace_hours: "Гратисен период без връзка (h)",
   battery_threshold: "Слаба батерия под (%)",
   show_thread: "Thread мрежа",
   show_commission: "Бутон за добавяне",

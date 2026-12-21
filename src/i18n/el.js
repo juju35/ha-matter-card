@@ -82,6 +82,7 @@ export default {
   sort_name: "Κατά όνομα",
   sort_status: "Πρώτα τα προβλήματα",
   columns: "Στήλες",
+  offline_grace_hours: "Περίοδος χάριτος εκτός σύνδεσης (h)",
   battery_threshold: "Χαμηλή μπαταρία κάτω από (%)",
   show_thread: "Δίκτυο Thread",
   show_commission: "Κουμπί προσθήκης",

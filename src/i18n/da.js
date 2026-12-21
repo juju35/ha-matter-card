@@ -82,6 +82,7 @@ export default {
   sort_name: "Efter navn",
   sort_status: "Problemer først",
   columns: "Kolonner",
+  offline_grace_hours: "Frist ved afbrydelse (h)",
   battery_threshold: "Lavt batteri under (%)",
   show_thread: "Thread-netværk",
   show_commission: "Tilføj-knap",

@@ -311,3 +311,5 @@ Node data from Home Assistant's [Matter integration](https://www.home-assistant.
 If you find this project useful, you can support its development:
 
 <a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
+Set `offline_grace_hours: 24` to show unavailable devices in orange for the first day before counting them as alerts. The default is zero. The timer uses Home Assistant state timestamps and is checked every minute. Missing timestamps trigger immediate alerts.

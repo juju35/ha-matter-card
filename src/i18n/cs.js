@@ -94,6 +94,7 @@ export default {
   sort_name: "Podle názvu",
   sort_status: "Nejdřív problémy",
   columns: "Sloupce",
+  offline_grace_hours: "Prodleva při odpojení (h)",
   battery_threshold: "Slabá baterie pod (%)",
   show_thread: "Síť Thread",
   show_commission: "Tlačítko přidání",
