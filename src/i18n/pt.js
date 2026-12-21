@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} online",
   unavailable_one: "{n} indisponível",
   unavailable_other: "{n} indisponíveis",
+  recently_offline: "Offline há pouco: {n}",
   low_battery_one: "{n} bateria fraca",
   low_battery_other: "{n} baterias fracas",
   issues_one: "{n} problema",

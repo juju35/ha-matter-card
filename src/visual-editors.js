@@ -6,7 +6,7 @@ import { lang, t } from "./helpers.js";
 // Options on by default (left out of the YAML while on), and off by default (left out while off).
 export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_thread", "show_commission", "illustration", "zoom"];
 export const OFF_BY_DEFAULT = ["show_bridged"];
-export const DEFAULTS = { default_tab: "devices", sort: "name", columns: 2, battery_threshold: 20, illustration_theme: "auto" };
+export const DEFAULTS = { default_tab: "devices", sort: "name", columns: 2, offline_grace_hours: 0, battery_threshold: 20, illustration_theme: "auto" };
 export const LANGUAGES = [
   ["en", "English"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["sr", "Српски"], ["sr-Latn", "Srpski (latinica)"],
   ["it", "Italiano"], ["nl", "Nederlands"], ["pt", "Português (Portugal)"], ["pl", "Polski"], ["ro", "Română"], ["da", "Dansk"],

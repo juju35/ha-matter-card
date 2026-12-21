@@ -12,6 +12,7 @@ export default {
   online: "{n} / {total} на мрежи",
   unavailable_one: "Недоступно: {n}",
   unavailable_other: "Недоступно: {n}",
+  recently_offline: "Одскора ван мреже: {n}",
   low_battery_one: "Слаба батерија: {n}",
   low_battery_other: "Слаба батерија: {n}",
   issues_one: "{n} проблем",

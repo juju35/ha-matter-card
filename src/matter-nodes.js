@@ -147,8 +147,15 @@ export const roleOf = (id, st, diag) => {
   return lastRoles.get(id) ?? diag?.node_type ?? null;
 };
 
+// A node offline for less than `offline_grace_hours` is no issue yet (#27). Home Assistant's timestamps start again when
+// it restarts: the Matter server's own "last seen" ends the grace period of a node lost long before that (an hour
+// later than the limit, as a sleepy node may stay silent that long while online).
+export const HOUR_MS = 3600000;
+export const inGrace = (since, lastSeen, hours, now) =>
+  now - since < hours * HOUR_MS && (lastSeen === null || now - lastSeen < (hours + 1) * HOUR_MS);
+
 // Everything the card shows of a node, worked out from the registries, the states and its diagnostics. `level` is
-// ok, warn (low battery) or alert (unavailable).
+// ok, warn (low battery, or offline within the grace period: `grace`) or alert (unavailable).
 export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 20, graceHours = 0, now = Date.now(), lastSeen = null } = {}) => {
   const ents = deviceEntities(hass, device.id);
   const states = hass?.states || {};
@@ -163,7 +170,7 @@ export const nodeInfo = (hass, device, { diag = null, bridged = [], threshold = 
   const isBridge = diag?.node_type === "bridge" || bridged.length > 0;
   const changed = main?.last_changed || ownStates.map((s) => s.last_changed).sort().pop();
   const since = !available && changed ? Date.parse(changed) : null;
-  const grace = since != null && now >= since && now - since < graceHours * 3600000;
+  const grace = since !== null && inGrace(since, lastSeen, graceHours, now);
   const updated = ownStates.map((s) => s.last_updated || s.last_changed).filter(Boolean).sort().pop();
   const mid = matterId(device);
   return {
@@ -210,7 +217,8 @@ export const summaryOf = (infos) => {
   for (const i of infos) count[i.transport] = (count[i.transport] || 0) + 1;
   const unavailable = infos.filter((i) => !i.available && !i.grace).length;
   const lowBattery = infos.filter((i) => i.lowBattery).length;
-  return { total: infos.length, online: infos.filter((i) => i.available).length, unavailable, lowBattery, issues: unavailable + lowBattery, count };
+  const recent = infos.filter((i) => i.grace).length;
+  return { total: infos.length, online: infos.length - unavailable - recent, recent, unavailable, lowBattery, issues: unavailable + lowBattery, count };
 };
 
 // The Thread network: the preferred dataset of the Thread integration (admins only), else what the Thread nodes

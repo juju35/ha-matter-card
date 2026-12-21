@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} online",
   unavailable_one: "{n} niet beschikbaar",
   unavailable_other: "{n} niet beschikbaar",
+  recently_offline: "Sinds kort offline: {n}",
   low_battery_one: "{n} batterij bijna leeg",
   low_battery_other: "{n} batterijen bijna leeg",
   issues_one: "{n} probleem",

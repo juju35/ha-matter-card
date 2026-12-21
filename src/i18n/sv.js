@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} online",
   unavailable_one: "{n} otillgänglig",
   unavailable_other: "{n} otillgängliga",
+  recently_offline: "Offline sedan nyligen: {n}",
   low_battery_one: "{n} lågt batteri",
   low_battery_other: "{n} låga batterier",
   issues_one: "{n} problem",

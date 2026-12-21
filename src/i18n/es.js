@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} en línea",
   unavailable_one: "{n} no disponible",
   unavailable_other: "{n} no disponibles",
+  recently_offline: "Sin conexión desde hace poco: {n}",
   low_battery_one: "{n} batería baja",
   low_battery_other: "{n} baterías bajas",
   issues_one: "{n} problema",

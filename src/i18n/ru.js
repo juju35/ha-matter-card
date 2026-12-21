@@ -14,6 +14,7 @@ export default {
   online: "{n} / {total} в сети",
   unavailable_one: "Недоступно: {n}",
   unavailable_other: "Недоступно: {n}",
+  recently_offline: "Недавно не в сети: {n}",
   low_battery_one: "Низкий заряд: {n}",
   low_battery_other: "Низкий заряд: {n}",
   issues_one: "{n} проблема",

@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} на линия",
   unavailable_one: "{n} недостъпно",
   unavailable_other: "{n} недостъпни",
+  recently_offline: "Наскоро офлайн: {n}",
   low_battery_one: "{n} слаба батерия",
   low_battery_other: "{n} слаби батерии",
   issues_one: "{n} проблем",

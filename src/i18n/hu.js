@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} online",
   unavailable_one: "{n} nem elérhető",
   unavailable_other: "{n} nem elérhető",
+  recently_offline: "Nemrég offline: {n}",
   low_battery_one: "{n} alacsony akkumulátor",
   low_battery_other: "{n} alacsony akkumulátor",
   issues_one: "{n} probléma",

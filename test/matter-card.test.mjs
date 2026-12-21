@@ -100,6 +100,9 @@ test("levels: unavailable is an alert, a battery under the threshold a warning; 
   assert.equal(mc.summaryOf([pending]).online, 0);
   assert.equal(info("dev_kids", { graceHours: 1, now: NOW }).level, "alert");
   assert.equal(info("dev_kids").since, NOW - 60 * 60000);
+  // Home Assistant restarted since: the Matter server's last seen ends the grace period (an hour later).
+  assert.equal(info("dev_kids", { graceHours: 24, now: NOW, lastSeen: NOW - 24.5 * 3600000 }).grace, true);
+  assert.equal(info("dev_kids", { graceHours: 24, now: NOW, lastSeen: NOW - 26 * 3600000 }).level, "alert");
   assert.equal(info("dev_blind").level, "warn");
   assert.equal(info("dev_blind", { threshold: 10 }).level, "ok");
   assert.equal(info("dev_lamp").level, "ok");
@@ -109,6 +112,22 @@ test("levels: unavailable is an alert, a battery under the threshold a warning; 
   assert.equal(info("dev_bridge").transport, "unknown");
   assert.equal(info("dev_bridge", { diag: { network_type: "ethernet", node_type: "bridge" } }).transport, "ethernet");
   assert.equal(info("dev_bridge", { bridged: [1, 2] }).isBridge, true);
+});
+
+test("`offline_grace_hours`: a device offline for less is counted apart, orange, and no issue (#27)", async () => {
+  const hass = await withData();
+  const el = card(mc.MatterCard, { offline_grace_hours: 24 }, hass);
+  const html = render(el);
+  assert.equal(el._summary.unavailable, 0);
+  assert.equal(el._summary.recent, 1);
+  assert.match(html, /Recently offline: 1/);
+  assert.match(html, /class="tile lvl-warn"[^>]*data-node="dev_kids"/);
+  assert.doesNotMatch(html, /class="dev down"/);
+  const map = render(card(mc.MatterCard, { offline_grace_hours: 24, default_tab: "map" }, hass));
+  assert.doesNotMatch(map, /data-key="r-dev_kids"/);
+  assert.match(map, /data-node="dev_kids"[^>]*>(?:(?!<\/g>).)*class="(?:leaf|hub) warn"/s);
+  assert.match(render(card(mc.MatterMiniCard, { offline_grace_hours: 24 }, hass)), /pill warn">.*Recently offline: 1/s);
+  assert.doesNotMatch(render(card(mc.MatterCard, {}, hass)), /Recently offline/);
 });
 
 test("node diagnostics are asked once per node through matter/node_diagnostics, then kept", async () => {
@@ -150,7 +169,7 @@ test("summary, fabrics and the Thread network", async () => {
   const el = card(mc.MatterCard, {}, hass);
   el._collect();
   assert.deepEqual({ ...el._summary, count: { ...el._summary.count } }, {
-    total: 8, online: 7, unavailable: 1, lowBattery: 1, issues: 2, count: { thread: 5, wifi: 2, ethernet: 1, unknown: 0 },
+    total: 8, online: 7, recent: 0, unavailable: 1, lowBattery: 1, issues: 2, count: { thread: 5, wifi: 2, ethernet: 1, unknown: 0 },
   });
   assert.deepEqual([...el._fabrics], ["HA", "Apple Home"]);
   const th = el._thread;

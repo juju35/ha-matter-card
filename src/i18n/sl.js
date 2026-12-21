@@ -14,6 +14,7 @@ export default {
   online: "{n} / {total} na spletu",
   unavailable_one: "Nedosegljivo: {n}",
   unavailable_other: "Nedosegljivo: {n}",
+  recently_offline: "Nedavno brez povezave: {n}",
   low_battery_one: "Šibka baterija: {n}",
   low_battery_other: "Šibka baterija: {n}",
   issues_one: "{n} težava",

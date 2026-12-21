@@ -12,6 +12,7 @@ export default {
   online: "{n} / {total} tiešsaistē",
   unavailable_one: "Nav pieejamas: {n}",
   unavailable_other: "Nav pieejamas: {n}",
+  recently_offline: "Nesen bezsaistē: {n}",
   low_battery_one: "Zems akumulators: {n}",
   low_battery_other: "Zems akumulators: {n}",
   issues_zero: "{n} problēmu",

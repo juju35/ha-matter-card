@@ -13,6 +13,7 @@ export default {
   unavailable_one: "{n} indisponibil",
   unavailable_few: "{n} indisponibile",
   unavailable_other: "{n} indisponibile",
+  recently_offline: "Offline de puțin timp: {n}",
   low_battery_one: "{n} baterie descărcată",
   low_battery_few: "{n} baterii descărcate",
   low_battery_other: "{n} de baterii descărcate",

@@ -14,6 +14,7 @@ export default {
   online: "{n} / {total} online",
   unavailable_one: "Nedostupné: {n}",
   unavailable_other: "Nedostupné: {n}",
+  recently_offline: "Nedávno offline: {n}",
   low_battery_one: "Slabá baterie: {n}",
   low_battery_other: "Slabá baterie: {n}",
   issues_one: "{n} problém",

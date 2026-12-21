@@ -10,6 +10,7 @@ export default {
   online: "{n} / {total} σε σύνδεση",
   unavailable_one: "{n} μη διαθέσιμη",
   unavailable_other: "{n} μη διαθέσιμες",
+  recently_offline: "Πρόσφατα εκτός σύνδεσης: {n}",
   low_battery_one: "{n} χαμηλή μπαταρία",
   low_battery_other: "{n} χαμηλές μπαταρίες",
   issues_one: "{n} πρόβλημα",

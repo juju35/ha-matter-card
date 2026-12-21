@@ -422,8 +422,7 @@ export class MatterCard extends HTMLElement {
   _statusRow() {
     const s = this._summary;
     const chips = [this._chip("ok", this._t("online", { n: this._num(s.online), total: this._num(s.total) }))];
-    const pending = s.total - s.online - s.unavailable;
-    if (pending) chips.push(this._chip("warn", this._p("unavailable", pending)));
+    if (s.recent) chips.push(this._chip("warn", this._t("recently_offline", { n: this._num(s.recent) })));
     if (s.unavailable) chips.push(this._chip("alert", this._p("unavailable", s.unavailable)));
     if (s.lowBattery) chips.push(this._chip("warn", this._p("low_battery", s.lowBattery)));
     const fabrics = this._fabrics.length ? `<span class="fabrics" title="${esc(this._t("fabrics"))}">${esc(this._fabrics.join(" · "))}</span>` : "";
@@ -574,7 +573,7 @@ export class MatterCard extends HTMLElement {
     const open = this._attnOpen;
     return `<div class="status">${chips.join("")}<span class="aside">${esc(aside)}</span></div>
       <div class="map">
-        ${matterMapSvg(net, labels, s.total > 0 && s.online === 0, this._loc())}
+        ${matterMapSvg(net, labels, s.total > 0 && s.unavailable === s.total, this._loc())}
         <div class="legend">${legend.map(([k, txt]) => `<span><span class="${k}"></span>${esc(txt)}</span>`).join("")}</div>
       </div>
       <button class="fold sec" data-action="attn" aria-expanded="${open}">${svgIcon(ICONS.chevron, `chevron${open ? "" : " closed"}`)}<span>${esc(
