@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-12-21
+
+### Features
+- `offline_grace_hours` (both cards, also in the visual editor): how long a device may stay offline before it is an issue (#27), for bulbs cut by a wall switch, say. Until then it is orange instead of red, counted apart (*Recently offline: 2*), does not blink on the map, and stays out of the status pill, the banner and **Needs attention**. `0`, the default, alerts at once as before.
+
 ## 1.3.2 - 2026-12-12
 
 ### Fixes

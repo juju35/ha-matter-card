@@ -117,6 +117,7 @@ default_tab: devices
 sort: status
 columns: 2
 battery_threshold: 20
+offline_grace_hours: 24
 show_thread: true
 show_commission: true
 show_bridged: false
@@ -145,6 +146,7 @@ zoom: true
 | `sort` | both | `name` | Order of the node tiles: `name`, or `status` for the issues first (unavailable, then low battery) |
 | `columns` | both | `2` | Node tiles per row (1 to 4); a card narrower than 390 px shows one per row |
 | `battery_threshold` | both | `20` | A battery below this percentage is a low battery (a battery binary sensor that is on is one too) |
+| `offline_grace_hours` | both | `0` | Hours a device may stay offline before it is an issue ([#27](https://github.com/juju35/ha-matter-card/issues/27)), for bulbs cut by a wall switch, say: until then it is orange instead of red, counted apart (*Recently offline: 2*) and left out of the status pill and of **Needs attention**; `0` alerts at once. The time runs from the moment Home Assistant saw the device go offline; after a restart, from the Matter server's *last seen* when it reports one |
 | `show_thread` | both | `true` | The Thread network tile |
 | `show_commission` | both | `true` | The **Commission device** button (shown to administrators only) |
 | `show_bridged` | both | `false` | Also show the devices bridged by a Matter bridge as tiles and on the map, and count them in the header (otherwise counted as the bridge's endpoints, on its badge on the map) |

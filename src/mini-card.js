@@ -84,6 +84,7 @@ export class MatterMiniCard extends MatterCard {
     const chips = [];
     const TRANSPORT_ICONS = { thread: ICONS.thread, wifi: ICONS.wifi, ethernet: ICONS.bridge };
     for (const tr of TRANSPORTS) if (s.count[tr]) chips.push(this._miniChip(TRANSPORT_ICONS[tr], this._t(`count_${tr}`, { n: this._num(s.count[tr]) })));
+    if (s.recent) chips.push(this._miniChip(ICONS.offline, this._t("recently_offline", { n: this._num(s.recent) }), "warn"));
     if (s.unavailable) chips.push(this._miniChip(ICONS.offline, this._p("unavailable", s.unavailable), "alert"));
     if (s.lowBattery) chips.push(this._miniChip(ICONS.battery, this._p("low_battery", s.lowBattery), "warn"));
     const title = esc(this._config.title || this._t("matter"));

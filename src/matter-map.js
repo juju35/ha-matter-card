@@ -86,7 +86,8 @@ export const matterMapSvg = (net, labels, down = false, loc = "en") => {
     const p = pos.get(n.id);
     return `<g class="node" role="button" tabindex="0" data-node="${esc(n.id)}" aria-label="${esc(n.name)}"><title>${esc(n.name)}</title><circle class="hit" cx="${p.x}" cy="${p.y}" r="11"/>${inner(p)}</g>`;
   };
-  const blink = (n) => (n.level === "ok" ? "" : " blink");
+  // What needs a look blinks, not a node offline within its grace period.
+  const blink = (n) => (n.level === "ok" || n.info.grace ? "" : " blink");
   // The badge grows with its number: 1 to 9, 10 to 99, then « 99+ » in a smaller type.
   const badge = (n, p) => {
     if (!n.count) return "";
