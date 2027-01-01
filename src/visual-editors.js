@@ -4,7 +4,7 @@
 import { lang, t } from "./helpers.js";
 
 // Options on by default (left out of the YAML while on), and off by default (left out while off).
-export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_thread", "show_commission", "illustration", "zoom"];
+export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_thread", "show_commission", "illustration", "animations", "zoom"];
 export const OFF_BY_DEFAULT = ["show_bridged"];
 export const DEFAULTS = { default_tab: "devices", sort: "name", columns: 2, offline_grace_hours: 0, battery_threshold: 20, illustration_theme: "auto" };
 export const LANGUAGES = [
@@ -31,7 +31,7 @@ export class MatterCardEditor extends HTMLElement {
 
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
-    const toggles = ["show_title", "show_subtitle", "show_thread", "show_commission", "show_bridged", "illustration"];
+    const toggles = ["show_title", "show_subtitle", "show_thread", "show_commission", "show_bridged", "illustration", "animations"];
     if (this.constructor.mini) toggles.push("zoom");
     return [
       { name: "title", selector: { text: {} } },

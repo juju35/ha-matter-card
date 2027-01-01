@@ -90,6 +90,7 @@ export default {
   show_bridged: "Dispositivos puenteados",
   show_title: "Mostrar el título",
   show_subtitle: "Mostrar el subtítulo",
+  animations: "Animaciones",
   illustration: "Ilustración",
   illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",

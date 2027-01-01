@@ -102,6 +102,7 @@ export default {
   show_bridged: "Urządzenia za mostkiem",
   show_title: "Pokaż tytuł",
   show_subtitle: "Pokaż podtytuł",
+  animations: "Animacje",
   illustration: "Ilustracja",
   illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie (według motywu)",
