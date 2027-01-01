@@ -154,6 +154,7 @@ zoom: true
 | `show_commission` | both | `true` | The **Commission device** button (shown to administrators only) |
 | `show_bridged` | both | `false` | Also show the devices bridged by a Matter bridge as tiles and on the map, and count them in the header (otherwise counted as the bridge's endpoints, on its badge on the map) |
 | `illustration` | both | `true` | The animated banner as header (both cards); `false` for a classic header with a round icon |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `exclude` | both | — | **YAML only.** Devices left out of the cards: a list of device ids or device names |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it). The full card's options above apply to the unfolded view and are also set in the mini card's visual editor |

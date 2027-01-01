@@ -90,6 +90,7 @@ export default {
   show_bridged: "Bryggade enheter",
   show_title: "Visa titel",
   show_subtitle: "Visa undertitel",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationstema",
   theme_auto: "Automatiskt (följer temat)",

@@ -102,6 +102,7 @@ export default {
   show_bridged: "Устройства через мост",
   show_title: "Показывать заголовок",
   show_subtitle: "Показывать подзаголовок",
+  animations: "Анимации",
   illustration: "Иллюстрация",
   illustration_theme: "Тема иллюстрации",
   theme_auto: "Автоматически (по теме)",

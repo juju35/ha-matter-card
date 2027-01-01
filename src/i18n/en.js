@@ -91,6 +91,7 @@ export default {
   show_bridged: "Bridged devices",
   show_title: "Show title",
   show_subtitle: "Show subtitle",
+  animations: "Animations",
   illustration: "Illustration",
   illustration_theme: "Illustration theme",
   theme_auto: "Automatic (follows the theme)",

@@ -102,6 +102,7 @@ export default {
   show_bridged: "Пристрої через міст",
   show_title: "Показувати заголовок",
   show_subtitle: "Показувати підзаголовок",
+  animations: "Анімації",
   illustration: "Ілюстрація",
   illustration_theme: "Тема ілюстрації",
   theme_auto: "Автоматично (за темою)",
